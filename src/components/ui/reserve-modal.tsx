@@ -21,11 +21,12 @@ const emptyForm = {
 const SEATING_OPTIONS = ["Regular Table", "Pool Table", "Both Tables"] as const;
 
 export default function ReserveModal({ isOpen, onClose }: ReserveModalProps) {
-  const [loading, setLoading]       = useState(false);
-  const [success, setSuccess]       = useState(false);
-  const [form, setForm]             = useState(emptyForm);
-  const [errors, setErrors]         = useState<Record<string, string>>({});
+  const [loading, setLoading]         = useState(false);
+  const [success, setSuccess]         = useState(false);
+  const [form, setForm]               = useState(emptyForm);
+  const [errors, setErrors]           = useState<Record<string, string>>({});
   const [seatingOpen, setSeatingOpen] = useState(false);
+  const [serverError, setServerError] = useState("");
 
   // ─── Body scroll lock (iOS-safe) ─────────────────────────────────────────
   // overflow:hidden alone does NOT stop rubber-band scrolling on iOS Safari.
@@ -66,6 +67,7 @@ export default function ReserveModal({ isOpen, onClose }: ReserveModalProps) {
     const { name, value } = e.target;
     setForm(p => ({ ...p, [name]: value }));
     if (errors[name]) setErrors(p => ({ ...p, [name]: "" }));
+    if (serverError) setServerError("");
   };
 
   const selectSeating = (opt: string) => {
@@ -85,17 +87,51 @@ export default function ReserveModal({ isOpen, onClose }: ReserveModalProps) {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    // Client-side validation gate
     const n = validate();
     if (Object.keys(n).length) { setErrors(n); return; }
+
     setErrors({});
+    setServerError("");
     setLoading(true);
-    setTimeout(() => {
+
+    try {
+      const res = await fetch("/api/reserve", {
+        method:  "POST",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify(form),
+      });
+
+      const data: {
+        success: boolean;
+        errors?: Record<string, string>;
+        message?: string;
+      } = await res.json();
+
+      if (!res.ok || !data.success) {
+        // Server returned field-level errors — surface them inline
+        if (data.errors) {
+          setErrors(data.errors);
+        } else {
+          // Server returned a general error message
+          setServerError(data.message ?? "Something went wrong. Please try again.");
+        }
+        setLoading(false);
+        return;
+      }
+
+      // Success path — same UX as before (checkmark → auto-close)
       setLoading(false);
       setSuccess(true);
       setForm(emptyForm);
       setSeatingOpen(false);
       setTimeout(() => { setSuccess(false); onClose(); }, 2500);
-    }, 1800);
+
+    } catch {
+      setServerError("Connection error. Please check your internet and try again.");
+      setLoading(false);
+    }
   };
 
   // ─── Shared input className ───────────────────────────────────────────────
@@ -349,6 +385,13 @@ export default function ReserveModal({ isOpen, onClose }: ReserveModalProps) {
                       placeholder="Special Requests (optional)" rows={3}
                       className={`${fieldOk} resize-none`}
                     />
+
+                    {/* Server error — shown only when the API returns a general failure */}
+                    {serverError && (
+                      <p className="text-red-400 text-sm text-center py-1.5 px-1">
+                        {serverError}
+                      </p>
+                    )}
 
                     {/* Action buttons */}
                     <div className="flex items-center justify-end gap-3 pt-1.5 pb-1">
