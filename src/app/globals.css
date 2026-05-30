@@ -15,10 +15,6 @@
   --font-sans: "Geist", sans-serif;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
@@ -29,6 +25,22 @@ body {
 ::selection {
   background: var(--primary);
   color: black;
+}
+
+/* Thin amber scrollbar — matches KAFA brand */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(249, 115, 22, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(249, 115, 22, 0.6);
 }
 
 .container-custom {

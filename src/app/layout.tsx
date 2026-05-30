@@ -1,6 +1,6 @@
 import SmoothScroll from "@/components/ui/smooth-scroll";
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -8,14 +8,24 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "KAFA Cafe & Restro",
-  description: "Luxury cinematic cafe experience",
+  title: "KAFA Cafe & Resto | Visakhapatnam",
+  description:
+    "KAFA Cafe & Resto in Visakhapatnam — specialty coffee, curated food, and a space designed to be worth your time. Open daily, 11 AM to 11 PM.",
+  openGraph: {
+    title: "KAFA Cafe & Resto | Visakhapatnam",
+    description:
+      "Specialty coffee, curated food, and an atmosphere worth staying in. Find us in Visakhapatnam — open daily, 11 AM to 11 PM.",
+    type: "website",
+    locale: "en_IN",
+    siteName: "KAFA Cafe & Resto",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "KAFA Cafe & Resto | Visakhapatnam",
+    description:
+      "Specialty coffee, curated food, and an atmosphere worth staying in. Open daily, 11 AM to 11 PM.",
+  },
 };
 
 export default function RootLayout({
@@ -24,10 +34,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} dark`}
-    >
+    <html lang="en" className={`${geistSans.variable} dark`}>
       <body className="bg-black text-white antialiased overflow-x-hidden">
 
         <SmoothScroll />
