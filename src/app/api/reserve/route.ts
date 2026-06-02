@@ -35,13 +35,6 @@ function validate(body: Record<string, unknown>): Record<string, string> {
 // ── POST /api/reserve ─────────────────────────────────────────────────────────
 export async function POST(req: NextRequest) {
   try {
-    // TEMPORARY — remove after confirming env vars are loaded
-    console.log({
-      GOOGLE_SERVICE_ACCOUNT_EMAIL: !!process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
-      GOOGLE_PRIVATE_KEY: !!process.env.GOOGLE_PRIVATE_KEY,
-      GOOGLE_SHEET_ID: !!process.env.GOOGLE_SHEET_ID,
-    });
-
     // ── 1. Guard — all three env vars must be present ──────────────────────
     const serviceEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
     const privateKey   = process.env.GOOGLE_PRIVATE_KEY;
